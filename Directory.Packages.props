@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <EFCoreVersion>9.0.14</EFCoreVersion>
+    <!--
+      The provider-agnostic core of the window and binary functions is the upstream Zomp package.
+      Its 9.0 line is the one built against EF Core 9, which is the line this fork targets.
+    -->
+    <ZompVersion>9.0.3-beta</ZompVersion>
+    <!--
+      The provider is not on nuget.org yet: the engine it sits on is still a prerelease. The
+      packages are built against the sibling checkout by default; the property below moves it.
+    -->
+    <H2SharpProviderVersion>9.0.12-alpha.10</H2SharpProviderVersion>
+    <H2SharpProviderProject Condition="'$(H2SharpProviderProject)' == ''">$(MSBuildThisFileDirectory)..\h2sharp-efcore\src\H2Sharp.EntityFrameworkCore\H2Sharp.EntityFrameworkCore.csproj</H2SharpProviderProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EFCoreVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(EFCoreVersion)" />
+    <PackageVersion Include="Zomp.EFCore.WindowFunctions" Version="$(ZompVersion)" />
+    <PackageVersion Include="Zomp.EFCore.BinaryFunctions" Version="$(ZompVersion)" />
+    <PackageVersion Include="H2Sharp.EntityFrameworkCore" Version="$(H2SharpProviderVersion)" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.assert" Version="2.9.3" />
+    <PackageVersion Include="xunit.core" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="Verify.Xunit" Version="31.12.5" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.2" />
+  </ItemGroup>
+</Project>

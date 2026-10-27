@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>H2Sharp.EntityFrameworkCore.Extensions.Testing</RootNamespace>
+    <AssemblyName>H2Sharp.EntityFrameworkCore.Extensions.Testing</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <!--
+      The shared helpers are not a test project: they hold the model, the seeding and the oracle,
+      and the test projects that use them are the ones that run.
+    -->
+    <IsTestProject>false</IsTestProject>
+    <NoWarn>$(NoWarn);EF1001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(H2SharpProviderProject)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="H2Sharp.Data" />
+    <Using Include="Microsoft.EntityFrameworkCore" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="System.Collections.Immutable" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Linq.Expressions" />
+    <Using Remove="Xunit" />
+  </ItemGroup>
+
+</Project>

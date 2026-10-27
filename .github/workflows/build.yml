@@ -1,0 +1,69 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_SKIP_FIRST_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        config: [Release]
+
+    steps:
+      # The three repositories are siblings: the extensions refer to the provider, and the
+      # provider refers to the engine. The engine is not on nuget.org yet, so it comes as a
+      # checkout rather than as a package.
+      - name: Checkout the extensions
+        uses: actions/checkout@v4
+        with:
+          path: h2sharp-efcore-extensions
+
+      - name: Checkout the provider
+        uses: actions/checkout@v4
+        with:
+          repository: dimzon/h2sharp-efcore
+          path: h2sharp-efcore
+
+      - name: Checkout the engine
+        uses: actions/checkout@v4
+        with:
+          repository: dimzon/h2sharp
+          path: h2sharp
+
+      - name: Setup .NET Core SDK
+        uses: actions/setup-dotnet@v4
+
+      - name: Build
+        run: dotnet build --configuration ${{ matrix.config }}
+        working-directory: h2sharp-efcore-extensions
+        shell: bash
+
+      - name: Test
+        run: dotnet test --configuration ${{ matrix.config }} --no-build --logger "GitHubActions;report-warnings=false"
+        working-directory: h2sharp-efcore-extensions
+        shell: bash
+
+      # The tests come in two runs: the green one proves that the adapter is correct as far as
+      # the port allows, and the one with the trait lists the defects of the port the adapter
+      # has signed up for.
+      - name: The defects of the port are listed
+        run: dotnet test --configuration ${{ matrix.config }} --no-build --filter "Category=BlockedByPort"
+        working-directory: h2sharp-efcore-extensions
+        shell: bash
+        continue-on-error: true

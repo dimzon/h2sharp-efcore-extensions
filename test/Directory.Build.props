@@ -1,0 +1,19 @@
+<Project>
+
+  <Import Project="..\Directory.Build.props" />
+
+  <PropertyGroup>
+    <!--
+      The shared test helpers are not a package, so they carry no XML documentation. The public
+      surface of the packages under test is documented where it belongs.
+    -->
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);EF1001;xUnit1003;xUnit1004;xUnit1013;xUnit1024</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

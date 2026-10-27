@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.cs text=auto diff=csharp
+*.csproj text=auto
+*.sln text=auto
+*.resx text=auto
+*.xml text=auto
+*.txt text=auto
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+packages/ binary
