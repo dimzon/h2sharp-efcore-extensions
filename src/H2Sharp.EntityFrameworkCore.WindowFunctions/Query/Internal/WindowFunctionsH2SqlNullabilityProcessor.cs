@@ -31,8 +31,24 @@ public class WindowFunctionsH2SqlNullabilityProcessor : H2SqlNullabilityProcesso
         {
             WindowFunctionExpression windowFunctionExpression
                 => WindowFunctionsSqlNullabilityProcessorHelper.VisitWindowFunction(windowFunctionExpression, e => Visit(e, out _), out nullable),
+            H2JsonObjectAggArgument argument
+                => VisitJsonObjectAggArgument(argument, allowOptimizedExpansion, out nullable),
             _ => base.VisitCustomSqlExpression(sqlExpression, allowOptimizedExpansion, out nullable),
         };
         return result;
+    }
+
+    private SqlExpression VisitJsonObjectAggArgument(
+        H2JsonObjectAggArgument argument,
+        bool allowOptimizedExpansion,
+        out bool nullable)
+    {
+        var key = Visit(argument.Key, allowOptimizedExpansion, out _);
+        var value = Visit(argument.Value, allowOptimizedExpansion, out _);
+        nullable = false;
+
+        return ReferenceEquals(key, argument.Key) && ReferenceEquals(value, argument.Value)
+            ? argument
+            : new H2JsonObjectAggArgument(key, value, argument.TypeMapping);
     }
 }

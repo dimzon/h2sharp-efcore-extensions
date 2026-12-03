@@ -27,7 +27,17 @@ public class WindowFunctionsH2QuerySqlGenerator : H2QuerySqlGenerator
     protected override Expression VisitExtension(Expression extensionExpression)
         => extensionExpression switch
         {
+            H2JsonObjectAggArgument argument => VisitJsonObjectAggArgument(argument),
             WindowFunctionExpression windowFunctionExpression => this.VisitWindowFunction(windowFunctionExpression),
             _ => base.VisitExtension(extensionExpression),
         };
+
+    private Expression VisitJsonObjectAggArgument(H2JsonObjectAggArgument argument)
+    {
+        Sql.Append("KEY ");
+        _ = Visit(argument.Key);
+        Sql.Append(" VALUE ");
+        _ = Visit(argument.Value);
+        return argument;
+    }
 }

@@ -6,7 +6,7 @@
 
 Провайдер H2Sharp — <https://github.com/dimzon/h2sharp-efcore>.
 
-> **Статус: alpha, наборы зелёные.** Проходят **96** тестов, **1** пропущен из-за
+> **Статус: alpha, наборы зелёные.** Проходят **97** тестов, **1** пропущен из-за
 > ограничения upstream, тестов с `BlockedByPort` нет: всё, что спрашивают наборы, порт
 > читает.
 
@@ -51,7 +51,7 @@ options.UseBinaryFunctions();
 | Агрегаты | `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` |
 | Соседние строки | `LAG`, `LEAD` — с шагом, значением по умолчанию и `RESPECT`/`IGNORE NULLS` |
 | Окно | `PARTITION BY` + `THEN BY`, `ORDER BY` + `THEN BY`, `ROWS` и `RANGE`, границы `UNBOUNDED`/`CURRENT ROW`/`PRECEDING`/`FOLLOWING` |
-| H2-specific | `CUME_DIST`, `NTILE`, `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE`, `RATIO_TO_REPORT`, `LISTAGG`, `ARRAY_AGG`, `MEDIAN`, `JSON_ARRAYAGG` |
+| H2-specific | `CUME_DIST`, `NTILE`, `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE`, `RATIO_TO_REPORT`, `LISTAGG`, `ARRAY_AGG`, `MEDIAN`, `JSON_ARRAYAGG`, `JSON_OBJECTAGG` |
 
 Первые четыре группы — API upstream-ядра. Последняя строка — методы
 `H2WindowFunctionsExtensions` в этом пакете: их переводит adapter-транслятор в тот же
@@ -59,7 +59,7 @@ options.UseBinaryFunctions();
 
 Типы H2-функций: `CUME_DIST`, `RATIO_TO_REPORT`, `MEDIAN` → `double`; `NTILE` → `long`;
 `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE` → тип значения `T`; `LISTAGG` → `string`;
-`ARRAY_AGG` → `T[]`; `JSON_ARRAYAGG` → `JsonDocument`.
+`ARRAY_AGG` → `T[]`; `JSON_ARRAYAGG` и `JSON_OBJECTAGG` → `JsonDocument`.
 
 ```csharp
 using H2Sharp.EntityFrameworkCore.WindowFunctions;
@@ -76,10 +76,8 @@ var ranked = context.Posts
     .ToList();
 ```
 
-`JSON_OBJECTAGG` и фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты: у `JSON_OBJECTAGG` аргументы
-пишутся как `KEY … VALUE …`, а upstream `WindowFunctionExpression` умеет только список через
-запятую; для `GROUPS`/`EXCLUDE` в upstream нет типов фреймов. Это отдельная работа, а не
-недостающая функция H2.
+Фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты: в upstream `WindowFunctionExpression` нет
+соответствующих типов фреймов. Это отдельная работа, а не недостающая функция H2.
 
 ## Типы результата оконных функций на H2
 

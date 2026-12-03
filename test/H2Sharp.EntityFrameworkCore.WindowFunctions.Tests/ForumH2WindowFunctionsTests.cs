@@ -195,4 +195,27 @@ public class ForumH2WindowFunctionsTests
             "[1,2,3,4,5,6,7,8,9,10,11,12,13,14]",
             actual[^1].RootElement.GetRawText());
     }
+
+    [Fact]
+    public void Json_object_agg_collects_the_pairs_of_the_frame()
+    {
+        using var database = Database(nameof(Json_object_agg_collects_the_pairs_of_the_frame));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.JsonObjectAgg(
+                p.Id, p.AuthorId, EF.Functions.Over().OrderBy(p.Id)));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList();
+
+        Assert.Equal(expected.Length, actual.Count);
+        for (var i = 0; i < expected.Length; i++)
+        {
+            Assert.Equal(
+                JsonDocument.Parse(expected[i]!).RootElement.GetRawText(),
+                actual[i].RootElement.GetRawText());
+        }
+    }
 }

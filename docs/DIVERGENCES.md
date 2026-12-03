@@ -99,9 +99,8 @@ PostgreSQL.
 translator-ом, который строит тот же `WindowFunctionExpression`, что и upstream. SQL
 генерирует upstream, а эталон H2 2.5 его принимает. Тесты — `ForumH2WindowFunctionsTests`.
 
-`JSON_OBJECTAGG` и фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты: у `JSON_OBJECTAGG`
-аргументы пишутся как `KEY … VALUE …`, а upstream `WindowFunctionExpression` умеет только
-список через запятую; для `GROUPS`/`EXCLUDE` в upstream нет типов фреймов.
+Фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты: в upstream `WindowFunctionExpression` нет
+соответствующих типов фреймов.
 
 ## Измерение
 
@@ -110,9 +109,9 @@ translator-ом, который строит тот же `WindowFunctionExpressi
 
 | Набор | Прошло | Пропущено | Всего | Дефектов порта |
 |---|---:|---:|---:|---:|
-| `H2Sharp.EntityFrameworkCore.WindowFunctions.Tests` | 85 | 1 | 86 | 0 |
+| `H2Sharp.EntityFrameworkCore.WindowFunctions.Tests` | 86 | 1 | 87 | 0 |
 | `H2Sharp.EntityFrameworkCore.BinaryFunctions.Tests` | 11 | 0 | 11 | 0 |
-| **Итого** | **96** | **1** | **97** | **0** |
+| **Итого** | **97** | **1** | **98** | **0** |
 
 Пропуск — ограничение upstream `Zomp.EFCore.WindowFunctions`: оконная функция внутри
 `ThenBy` не переписывается. Это не дефект порта и не дефект адаптера.

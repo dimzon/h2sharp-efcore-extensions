@@ -52,7 +52,10 @@ internal sealed class H2WindowFunctionsCustomTranslator : WindowFunctionsTransla
         if (method.DeclaringType != typeof(H2WindowFunctionsExtensions)
             || !Names.TryGetValue(method.Name, out var function))
         {
-            return null;
+            return method.DeclaringType == typeof(H2WindowFunctionsExtensions)
+                && method.Name == nameof(H2WindowFunctionsExtensions.JsonObjectAgg)
+                    ? TranslateJsonObjectAgg(arguments)
+                    : null;
         }
 
         var translation = Parse(arguments, function);
@@ -77,5 +80,25 @@ internal sealed class H2WindowFunctionsCustomTranslator : WindowFunctionsTransla
         return mapping is null
             ? translation
             : sqlExpressionFactory.ApplyTypeMapping(translation, mapping);
+    }
+
+    private SqlExpression TranslateJsonObjectAgg(IReadOnlyList<SqlExpression> arguments)
+    {
+        var rewritten = new List<SqlExpression>(arguments.Count - 1)
+        {
+            arguments[0],
+            new H2JsonObjectAggArgument(
+                arguments[1],
+                arguments[2],
+                typeMappingSource.FindMapping(typeof(string))),
+        };
+        rewritten.AddRange(arguments.Skip(3));
+
+        var translation = Parse(rewritten, "JSON_OBJECTAGG");
+        var jsonMapping = typeMappingSource.FindMapping(typeof(JsonDocument), "json");
+
+        return jsonMapping is null
+            ? translation
+            : sqlExpressionFactory.Convert(translation, typeof(JsonDocument), jsonMapping);
     }
 }

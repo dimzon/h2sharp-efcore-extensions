@@ -123,4 +123,22 @@ public static class H2WindowFunctionsExtensions
     /// <returns>The JSON array, as H2 stores JSON.</returns>
     public static JsonDocument JsonArrayAgg<T>(this DbFunctions functions, T value, OverClause over)
         => throw new InvalidOperationException("JSON_ARRAYAGG is a server-side function");
+
+    /// <summary>
+    ///     <c>JSON_OBJECTAGG(KEY key VALUE value) OVER (…)</c>: the pairs of the frame as a JSON
+    ///     object.
+    /// </summary>
+    /// <typeparam name="TKey">The type of the key.</typeparam>
+    /// <typeparam name="TValue">The type of the value.</typeparam>
+    /// <param name="functions">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="key">The key of the pair.</param>
+    /// <param name="value">The value of the pair.</param>
+    /// <param name="over">The window clause.</param>
+    /// <returns>The JSON object, as H2 stores JSON.</returns>
+    public static JsonDocument JsonObjectAgg<TKey, TValue>(
+        this DbFunctions functions,
+        TKey key,
+        TValue value,
+        OverClause over)
+        => throw new InvalidOperationException("JSON_OBJECTAGG is a server-side function");
 }
