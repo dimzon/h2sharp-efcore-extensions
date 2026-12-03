@@ -6,7 +6,7 @@
 
 Провайдер H2Sharp — <https://github.com/dimzon/h2sharp-efcore>.
 
-> **Статус: alpha, наборы зелёные.** Проходят **97** тестов, **1** пропущен из-за
+> **Статус: alpha, наборы зелёные.** Проходят **102** теста, **1** пропущен из-за
 > ограничения upstream, тестов с `BlockedByPort` нет: всё, что спрашивают наборы, порт
 > читает.
 
@@ -50,12 +50,13 @@ options.UseBinaryFunctions();
 | Нумерация и ранги | `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PERCENT_RANK` |
 | Агрегаты | `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` |
 | Соседние строки | `LAG`, `LEAD` — с шагом, значением по умолчанию и `RESPECT`/`IGNORE NULLS` |
-| Окно | `PARTITION BY` + `THEN BY`, `ORDER BY` + `THEN BY`, `ROWS` и `RANGE`, границы `UNBOUNDED`/`CURRENT ROW`/`PRECEDING`/`FOLLOWING` |
+| Окно | `PARTITION BY` + `THEN BY`, `ORDER BY` + `THEN BY`, `ROWS`, `RANGE` и `GROUPS`, границы `UNBOUNDED`/`CURRENT ROW`/`PRECEDING`/`FOLLOWING`, `EXCLUDE` |
 | H2-specific | `CUME_DIST`, `NTILE`, `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE`, `RATIO_TO_REPORT`, `LISTAGG`, `ARRAY_AGG`, `MEDIAN`, `JSON_ARRAYAGG`, `JSON_OBJECTAGG` |
 
-Первые четыре группы — API upstream-ядра. Последняя строка — методы
-`H2WindowFunctionsExtensions` в этом пакете: их переводит adapter-транслятор в тот же
-`WindowFunctionExpression`, поэтому SQL генерирует upstream, а H2 2.5 его принимает.
+Первые три группы и `ROWS`/`RANGE` в четвёртой — API upstream-ядра; `GROUPS`/`EXCLUDE` в
+четвёртой и последняя строка — методы этого пакета. Adapter-транслятор строит тот же
+`WindowFunctionExpression`, поэтому окно и типы задаёт upstream, а H2-специфичный фрейм
+печатает генератор адаптера; H2 2.5 этот SQL принимает.
 
 Типы H2-функций: `CUME_DIST`, `RATIO_TO_REPORT`, `MEDIAN` → `double`; `NTILE` → `long`;
 `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE` → тип значения `T`; `LISTAGG` → `string`;
@@ -76,8 +77,28 @@ var ranked = context.Posts
     .ToList();
 ```
 
-Фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты: в upstream `WindowFunctionExpression` нет
-соответствующих типов фреймов. Это отдельная работа, а не недостающая функция H2.
+### Фреймы `GROUPS` и `EXCLUDE`
+
+Upstream-ядро знает `ROWS` и `RANGE` без `EXCLUDE`. H2 2.5 умеет третью единицу фрейма —
+`GROUPS` — и исключение `EXCLUDE { CURRENT ROW | GROUP | TIES | NO OTHERS }` на любой из
+трёх единиц. Адаптер добавляет их методами `H2WindowFrameExtensions`:
+
+```csharp
+var counts = context.Posts
+    .OrderBy(p => p.Id)
+    .Select(p => EF.Functions.Count<long>(
+        EF.Functions.Over()
+            .OrderBy(p.AuthorId)
+            .Groups()                    // единица фрейма
+            .GroupsFromPreceding(1)      // начало
+            .GroupsToCurrentRow()        // конец
+            .GroupsExcludeTies()));      // исключение из фрейма
+```
+
+Методы границ `GROUPS` названы с префиксом `Groups`, потому что имена `FromUnbounded`,
+`ToCurrentRow` и т. п. уже заняты upstream-методами для `ROWS`/`RANGE` и затеняли бы их.
+`EXCLUDE` на готовом `ROWS`/`RANGE`-фрейме включается методами `ExcludeCurrentRow()`,
+`ExcludeGroup()`, `ExcludeTies()` и `ExcludeNoOthers()`.
 
 ## Типы результата оконных функций на H2
 

@@ -22,6 +22,7 @@ internal sealed class H2WindowFunctionsTranslatorPlugin : IMethodCallTranslatorP
         var translator = windowFunctionsTranslatorPluginFactory.Create();
         Translators =
         [
+            new H2WindowFrameTranslator(sqlExpressionFactory, typeMappingSource),
             new H2WindowFunctionsCustomTranslator(sqlExpressionFactory, typeMappingSource),
             new H2AverageTranslator(translator, sqlExpressionFactory, typeMappingSource),
             translator,

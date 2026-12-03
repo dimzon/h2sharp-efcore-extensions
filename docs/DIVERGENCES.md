@@ -100,8 +100,14 @@ upstream-ядра. Адаптер закрывает её методами `H2Wi
 который строит тот же `WindowFunctionExpression`, что и upstream. SQL генерирует upstream,
 а эталон H2 2.5 его принимает. Тесты — `ForumH2WindowFunctionsTests`.
 
-Фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты: в upstream `WindowFunctionExpression` нет
-соответствующих типов фреймов.
+Фреймы — вторая граница upstream-ядра: его `WindowFunctionExpression` знает только `ROWS`
+и `RANGE` без `EXCLUDE`. H2 2.5 умеет `GROUPS` и `EXCLUDE` на всех трёх единицах, поэтому
+адаптер строит собственный `H2WindowFrameRowOrRange` (наследник публичного
+`RowOrRangeExpression`) и печатает фрейм сам; окно, аргументы и типы по-прежнему задаёт
+upstream-выражение. API — `H2WindowFrameExtensions`: `Groups()`, границы `GroupsFrom...`/
+`GroupsTo...` и исключения `GroupsExclude...`, а для готового `ROWS`/`RANGE`-фрейма —
+`ExcludeCurrentRow`, `ExcludeGroup`, `ExcludeTies`, `ExcludeNoOthers`. Тесты —
+`ForumFrameTests`.
 
 ## Измерение
 
@@ -110,9 +116,9 @@ upstream-ядра. Адаптер закрывает её методами `H2Wi
 
 | Набор | Прошло | Пропущено | Всего | Дефектов порта |
 |---|---:|---:|---:|---:|
-| `H2Sharp.EntityFrameworkCore.WindowFunctions.Tests` | 86 | 1 | 87 | 0 |
+| `H2Sharp.EntityFrameworkCore.WindowFunctions.Tests` | 91 | 1 | 92 | 0 |
 | `H2Sharp.EntityFrameworkCore.BinaryFunctions.Tests` | 11 | 0 | 11 | 0 |
-| **Итого** | **97** | **1** | **98** | **0** |
+| **Итого** | **102** | **1** | **103** | **0** |
 
 Пропуск — ограничение upstream `Zomp.EFCore.WindowFunctions`: оконная функция внутри
 `ThenBy` не переписывается. Это не дефект порта и не дефект адаптера.

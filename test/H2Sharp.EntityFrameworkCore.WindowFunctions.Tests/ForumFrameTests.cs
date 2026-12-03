@@ -75,4 +75,126 @@ public class ForumFrameTests
 
         Assert.Equal(expected, actual);
     }
+
+    [Fact]
+    public void A_rows_frame_excludes_the_current_row()
+    {
+        using var database = Database(nameof(A_rows_frame_excludes_the_current_row));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.Count<long>(
+                EF.Functions.Over()
+                    .OrderBy(p.Id)
+                    .Rows()
+                    .FromUnbounded()
+                    .ToCurrentRow()
+                    .ExcludeCurrentRow()));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList()
+            .Select(count => count.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+        Assert.Equal("0", actual[0]);
+        Assert.Equal("13", actual[^1]);
+    }
+
+    [Fact]
+    public void A_range_frame_excludes_the_ties_of_the_current_row()
+    {
+        using var database = Database(nameof(A_range_frame_excludes_the_ties_of_the_current_row));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.Count<long>(
+                EF.Functions.Over()
+                    .OrderBy(p.AuthorId)
+                    .Range()
+                    .ExcludeTies()));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList()
+            .Select(count => count.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void A_groups_frame_with_exclusion_runs()
+    {
+        using var database = Database(nameof(A_groups_frame_with_exclusion_runs));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.Count<long>(
+                EF.Functions.Over()
+                    .OrderBy(p.Id)
+                    .Groups()
+                    .GroupsFromUnbounded()
+                    .GroupsToCurrentRow()
+                    .GroupsExcludeCurrentRow()));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList()
+            .Select(count => count.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+        Assert.Equal("0", actual[0]);
+        Assert.Equal("13", actual[^1]);
+    }
+
+    [Fact]
+    public void A_groups_frame_with_group_exclusion_runs()
+    {
+        using var database = Database(nameof(A_groups_frame_with_group_exclusion_runs));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.Count<long>(
+                EF.Functions.Over()
+                    .OrderBy(p.AuthorId)
+                    .Groups()
+                    .GroupsFromPreceding(1)
+                    .GroupsToCurrentRow()
+                    .GroupsExcludeGroup()));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList()
+            .Select(count => count.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void A_groups_frame_with_ties_exclusion_runs()
+    {
+        using var database = Database(nameof(A_groups_frame_with_ties_exclusion_runs));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.Count<long>(
+                EF.Functions.Over()
+                    .OrderBy(p.AuthorId)
+                    .Groups()
+                    .GroupsFromUnbounded()
+                    .GroupsToCurrentRow()
+                    .GroupsExcludeTies()));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList()
+            .Select(count => count.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+    }
 }
