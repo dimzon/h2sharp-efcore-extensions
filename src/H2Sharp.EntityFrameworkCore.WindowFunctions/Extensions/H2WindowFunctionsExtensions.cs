@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using Microsoft.EntityFrameworkCore;
 using Zomp.EFCore.WindowFunctions.Clauses;
 
@@ -76,4 +78,49 @@ public static class H2WindowFunctionsExtensions
     /// <returns>The ratio.</returns>
     public static double RatioToReport(this DbFunctions functions, double value, OverClause over)
         => throw new InvalidOperationException("RATIO_TO_REPORT is a server-side function");
+
+    /// <summary>
+    ///     <c>LISTAGG(value, separator) OVER (…)</c>: the values of the frame joined in order.
+    /// </summary>
+    /// <typeparam name="T">The type of the values.</typeparam>
+    /// <param name="functions">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The value to join.</param>
+    /// <param name="separator">The separator.</param>
+    /// <param name="over">The window clause.</param>
+    /// <returns>The joined values.</returns>
+    public static string ListAgg<T>(this DbFunctions functions, T value, string separator, OverClause over)
+        => throw new InvalidOperationException("LISTAGG is a server-side function");
+
+    /// <summary>
+    ///     <c>ARRAY_AGG(value) OVER (…)</c>: the values of the frame as an array.
+    /// </summary>
+    /// <typeparam name="T">The type of the values.</typeparam>
+    /// <param name="functions">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The value to collect.</param>
+    /// <param name="over">The window clause.</param>
+    /// <returns>The values as an array.</returns>
+    public static T[] ArrayAgg<T>(this DbFunctions functions, T value, OverClause over)
+        => throw new InvalidOperationException("ARRAY_AGG is a server-side function");
+
+    /// <summary>
+    ///     <c>MEDIAN(value) OVER (…)</c>: the middle value of the frame.
+    /// </summary>
+    /// <typeparam name="T">The type of the values.</typeparam>
+    /// <param name="functions">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The value to aggregate.</param>
+    /// <param name="over">The window clause.</param>
+    /// <returns>The median.</returns>
+    public static double Median<T>(this DbFunctions functions, T value, OverClause over)
+        => throw new InvalidOperationException("MEDIAN is a server-side function");
+
+    /// <summary>
+    ///     <c>JSON_ARRAYAGG(value) OVER (…)</c>: the values of the frame as a JSON array.
+    /// </summary>
+    /// <typeparam name="T">The type of the values.</typeparam>
+    /// <param name="functions">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The value to collect.</param>
+    /// <param name="over">The window clause.</param>
+    /// <returns>The JSON array, as H2 stores JSON.</returns>
+    public static JsonDocument JsonArrayAgg<T>(this DbFunctions functions, T value, OverClause over)
+        => throw new InvalidOperationException("JSON_ARRAYAGG is a server-side function");
 }

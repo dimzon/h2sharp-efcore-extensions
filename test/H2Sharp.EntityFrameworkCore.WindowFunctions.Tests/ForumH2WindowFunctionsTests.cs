@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 
 using H2Sharp.EntityFrameworkCore.Infrastructure;
 using H2Sharp.EntityFrameworkCore.WindowFunctions;
@@ -112,5 +113,86 @@ public class ForumH2WindowFunctionsTests
         {
             Assert.Equal(double.Parse(expected[i]!, CultureInfo.InvariantCulture), actual[i], 12);
         }
+    }
+
+    [Fact]
+    public void List_agg_joins_the_values_of_the_frame()
+    {
+        using var database = Database(nameof(List_agg_joins_the_values_of_the_frame));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.ListAgg(
+                p.Id, ",", EF.Functions.Over().OrderBy(p.Id)));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList();
+
+        Assert.Equal(expected, actual);
+        Assert.Equal("1,2,3,4,5,6,7,8,9,10,11,12,13,14", actual[^1]);
+    }
+
+    [Fact]
+    public void Array_agg_collects_the_values_of_the_frame()
+    {
+        using var database = Database(nameof(Array_agg_collects_the_values_of_the_frame));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.ArrayAgg(p.Id, EF.Functions.Over().OrderBy(p.Id)));
+
+        var expected = ReferenceForum.Query(context, query);
+        var actual = query.ToList();
+
+        Assert.Equal(expected.Count, actual.Count);
+        Assert.Equal(Enumerable.Range(1, 14), actual[^1]);
+    }
+
+    [Fact]
+    public void Median_of_the_frame()
+    {
+        using var database = Database(nameof(Median_of_the_frame));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.Median(p.Id, EF.Functions.Over().OrderBy(p.Id)));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList();
+
+        Assert.Equal(expected.Length, actual.Count);
+        for (var i = 0; i < expected.Length; i++)
+        {
+            Assert.Equal(double.Parse(expected[i]!, CultureInfo.InvariantCulture), actual[i], 12);
+        }
+    }
+
+    [Fact]
+    public void Json_array_agg_collects_the_values_of_the_frame()
+    {
+        using var database = Database(nameof(Json_array_agg_collects_the_values_of_the_frame));
+        using var context = database.Context();
+
+        var query = context.Posts
+            .OrderBy(p => p.Id)
+            .Select(p => EF.Functions.JsonArrayAgg(p.Id, EF.Functions.Over().OrderBy(p.Id)));
+
+        var expected = ReferenceForum.Query(context, query).Select(row => row[0]).ToArray();
+        var actual = query.ToList();
+
+        Assert.Equal(expected.Length, actual.Count);
+        for (var i = 0; i < expected.Length; i++)
+        {
+            Assert.Equal(
+                JsonDocument.Parse(expected[i]!).RootElement.GetRawText(),
+                actual[i].RootElement.GetRawText());
+        }
+
+        Assert.Equal(
+            "[1,2,3,4,5,6,7,8,9,10,11,12,13,14]",
+            actual[^1].RootElement.GetRawText());
     }
 }

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
 using Zomp.EFCore.WindowFunctions.Query.Internal;
@@ -23,6 +25,10 @@ internal sealed class H2WindowFunctionsCustomTranslator : WindowFunctionsTransla
             [nameof(H2WindowFunctionsExtensions.LastValue)] = "LAST_VALUE",
             [nameof(H2WindowFunctionsExtensions.NthValue)] = "NTH_VALUE",
             [nameof(H2WindowFunctionsExtensions.RatioToReport)] = "RATIO_TO_REPORT",
+            [nameof(H2WindowFunctionsExtensions.ListAgg)] = "LISTAGG",
+            [nameof(H2WindowFunctionsExtensions.ArrayAgg)] = "ARRAY_AGG",
+            [nameof(H2WindowFunctionsExtensions.Median)] = "MEDIAN",
+            [nameof(H2WindowFunctionsExtensions.JsonArrayAgg)] = "JSON_ARRAYAGG",
         };
 
     private readonly ISqlExpressionFactory sqlExpressionFactory;
@@ -50,6 +56,23 @@ internal sealed class H2WindowFunctionsCustomTranslator : WindowFunctionsTransla
         }
 
         var translation = Parse(arguments, function);
+
+        if (function == "MEDIAN")
+        {
+            var medianMapping = typeMappingSource.FindMapping(typeof(double));
+            return medianMapping is null
+                ? translation
+                : sqlExpressionFactory.Convert(translation, typeof(double), medianMapping);
+        }
+
+        if (function == "JSON_ARRAYAGG")
+        {
+            var jsonMapping = typeMappingSource.FindMapping(typeof(JsonDocument), "json");
+            return jsonMapping is null
+                ? translation
+                : sqlExpressionFactory.Convert(translation, typeof(JsonDocument), jsonMapping);
+        }
+
         var mapping = typeMappingSource.FindMapping(method.ReturnType);
         return mapping is null
             ? translation
