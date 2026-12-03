@@ -139,6 +139,14 @@ public static class H2ReferenceOracle
         import java.util.Base64;
 
         public class RunScript {
+            private static String hex(byte[] bytes) {
+                StringBuilder sb = new StringBuilder(bytes.length * 2);
+                for (byte b : bytes) {
+                    sb.append(String.format("%02X", b));
+                }
+                return sb.toString();
+            }
+
             public static void main(String[] args) throws Exception {
                 Class.forName("org.h2.Driver");
                 try (Connection c = DriverManager.getConnection("jdbc:h2:mem:oracle")) {
@@ -154,7 +162,17 @@ public static class H2ReferenceOracle
                                         while (rows.next()) {
                                             StringBuilder row = new StringBuilder("ROW");
                                             for (int i = 1; i <= rows.getMetaData().getColumnCount(); i++) {
-                                                String value = rows.getString(i);
+                                                int type = rows.getMetaData().getColumnType(i);
+                                                boolean binary = type == java.sql.Types.VARBINARY
+                                                    || type == java.sql.Types.LONGVARBINARY
+                                                    || type == java.sql.Types.BLOB;
+                                                String value;
+                                                if (binary) {
+                                                    byte[] bytes = rows.getBytes(i);
+                                                    value = bytes == null ? null : hex(bytes);
+                                                } else {
+                                                    value = rows.getString(i);
+                                                }
                                                 row.append('\t').append(value == null ? "NULL" :
                                                     Base64.getEncoder().encodeToString(value.getBytes(StandardCharsets.UTF_8)));
                                             }

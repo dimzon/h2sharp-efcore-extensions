@@ -62,6 +62,12 @@ public sealed class User
     public UserRole Role { get; set; }
 
     public byte[] Avatar { get; set; } = [];
+
+    /// <summary>
+    ///     The key of the person, as the forum hands it out: the binary functions are asked for
+    ///     the bytes of a UUID, and the forum has to have one.
+    /// </summary>
+    public Guid PublicKey { get; set; }
 }
 
 /// <summary>

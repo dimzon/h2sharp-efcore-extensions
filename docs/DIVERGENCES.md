@@ -3,7 +3,7 @@
 Проверено прогоном против пиннованного эталона (`h2-2.5.259-SNAPSHOT.jar`). Слева — что
 адаптер генерирует, справа — что с этим делает эталонная H2 2.5 и что пока делает порт.
 
-Правило реестра: **адапдер не подстраивается под текущие пробелы движка.** Он генерирует
+Правило реестра: **адаптер не подстраивается под текущие пробелы движка.** Он генерирует
 то, что требует H2 2.5, и записывает расхождение здесь. Обход был бы временным решением,
 закрепляющим временное ограничение в наблюдаемом поведении.
 
@@ -18,14 +18,46 @@
 
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 
-Тесты с трейтом `BlockedByPort` утверждают отказ и сами просигнализируют, когда порт
-догонит: отказ пропадёт, и тест упадёт иначе. Хуже с тестами, которые обходят пробел
-порта и зеленеют без него: закрытие issue порта их не роняет, и протухание видно только
-здесь. Таблица — что именно пересмотреть при закрытии каждого issue.
+Открытых дефектов порта, на которые подписан адаптер, нет. Issue dimzon/h2sharp#70
+(`VARBINARY` → `SMALLINT`) закрыт: порт читает двухбайтовое значение так же, как эталон,
+а тесты `ForumBinaryFunctionsTests.The_bytes_of_a_number_are_read_as_a_narrower_number` и
+`ForumBinaryFunctionsTests.The_bytes_of_a_number_that_does_not_fit_are_read_as_a_narrower_number`
+сняты с трейта `BlockedByPort` и проходят.
 
-| Issue порта | Что делает адаптер | Что сделать при закрытии |
-|---|---|---|
-| dimzon/h2sharp#69 (`QUALIFY` не портирован) | адаптер пишет обычный SQL H2 2.5: подзапрос считает оконную функцию, внешний запрос отбирает по ней строки. Эталон такой запрос принимает и отбирает по одной строке на тему; порт отвечает `H2Sharp.TODOException : Not ported yet: Select.addGlobalCondition: QUALIFY is not ported`. Тест `ForumWindowFunctionsTests.The_first_post_of_a_topic_is_chosen_by_a_window_function_in_the_where` помечен `BlockedByPort` | снять трейт с теста: он должен стать зелёным на порте без правок адаптера |
+## Чтение числа из байтов: правило H2 2.5
+
+H2 2.5 читает `VARBINARY` как число только когда длина двоичного значения **ровно** равна
+ширине целевого типа; байты читаются в большом порядке, как знаковое число. Порт знает это
+правило для `TINYINT`, `SMALLINT`, `INTEGER` и `BIGINT`.
+
+| Приведение | Длина | H2 2.5 | Порт |
+|---|---|---|---|
+| `X'01'` → `TINYINT` | 1 | 1 | 1 |
+| `X'0102'` → `SMALLINT` | 2 | 258 | 258 |
+| `X'01020304'` → `INTEGER` | 4 | 16909060 | 16909060 |
+| `X'0102030405060708'` → `BIGINT` | 8 | 72623859790382856 | 72623859790382856 |
+
+Адаптер не обходит это правило: узкое число он читает из **последних** байтов большого
+порядка — это и есть «наименее значимые байты», которых требует контракт
+`DbFunctions.BinaryCast<TFrom, TTo>` upstream.
+
+## Не расхождение, а возможности H2 2.5
+
+Отдельно стоит отметить то, что расхождением порта не является: **H2 2.5 умеет приводить к
+`VARBINARY` не всё**. Приведения `DOUBLE PRECISION`, `REAL`, `NUMERIC`, `BOOLEAN`, `TIMESTAMP`,
+`DATE` и `TIME` к `VARBINARY` в эталоне нет, и порт ведёт себя так же: `CAST(x AS varbinary)`
+отвечает ошибкой преобразования.
+
+| Вызов | Ответ H2 2.5 |
+|---|---|
+| `GetBytes(int)` | 4 байта, большой порядок |
+| `GetBytes(short)` | 2 байта |
+| `GetBytes(byte)` | 1 байт |
+| `GetBytes(long)` | 8 байт |
+| `GetBytes(Guid)` | 16 байт, как в UUID |
+| `GetBytes(string)` | UTF-8 |
+| `GetBytes(bool)` | нет приведения: байт `01` или `00` пишет адаптер через `CASE` |
+| `GetBytes(double)`, `GetBytes(decimal)`, `GetBytes(DateTime)` | приведения в H2 2.5 нет |
 
 ## Не расхождение, а типы H2
 
@@ -37,6 +69,7 @@
 | `COUNT` | `BIGINT` | `Count<long>` |
 | `SUM` над `int` | `BIGINT` | `Sum<int, long>` |
 | `AVG` над `int` | `DOUBLE PRECISION` | `Avg<int, double>` |
+| `AVG` над `double`, `BIGINT`, `NUMERIC` | `DECFLOAT` | `Avg<double, decimal>` |
 | `MIN`, `MAX` над `int` | `INTEGER` | `Max<int, int>` |
 | `ROW_NUMBER`, `RANK`, `DENSE_RANK` | `BIGINT` | `RowNumber`, `Rank`, `DenseRank` |
 | `PERCENT_RANK` | `DOUBLE PRECISION` | `PercentRank` |
@@ -49,10 +82,36 @@ PostgreSQL, и upstream для PostgreSQL требует generic-перегру�
 `int` пришлось бы приписывать в SQL приведение, которого нет ни в H2 2.5, ни в
 PostgreSQL.
 
+## Ограничение upstream: оконная функция внутри `ThenBy`
+
+Отдельно стоит отметить то, что расхождением порта не является: **rewrite оконной функции
+внутри `ThenBy` не реализован в upstream** (`Zomp.EFCore.WindowFunctions`), который
+потребляется из NuGet. Тест `ForumSubQueryTests.A_nested_window_function_in_the_second_order`
+пропущен по той же причине, по которой его пропускает upstream: `WindowFunctionInsideWhereDetector`
+падает с `ArgumentException`, когда в `ThenBy` стоит вложенная оконная функция. Простой
+`ThenBy` с оконной функцией работает: `ForumSubQueryTests.A_window_function_in_the_second_order`.
+
+## H2-функции поверх upstream API
+
+В API `Zomp.EFCore.WindowFunctions 9.0.3` нет `CUME_DIST`, `NTILE`, `FIRST_VALUE`,
+`LAST_VALUE`, `NTH_VALUE` и `RATIO_TO_REPORT`, хотя H2 2.5 их умеет. Это не дефект порта:
+это граница upstream-ядра. Адаптер закрывает её методами `H2WindowFunctionsExtensions` и
+translator-ом, который строит тот же `WindowFunctionExpression`, что и upstream. SQL
+генерирует upstream, а эталон H2 2.5 его принимает. Тесты — `ForumH2WindowFunctionsTests`.
+
+Агрегатные окна `LISTAGG`, `ARRAY_AGG`, `MEDIAN`, `JSON_ARRAYAGG`, `JSON_OBJECTAGG` и
+фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты; для них нужна такая же adapter-поверхность.
+
 ## Измерение
 
-   | Набор | Прошло | Упало | Всего |
-   |---|---:|---:|---:|
-   | `H2Sharp.EntityFrameworkCore.WindowFunctions.Tests` | 7 | 0 | 7 |
-   | `H2Sharp.EntityFrameworkCore.BinaryFunctions.Tests` | — | — | — |
-   | **Итого** | **7** | **0** | **7** |
+Зелёный прогон (`Category!=BlockedByPort`) — то, что адаптер уже умеет; отдельный прогон
+`Category=BlockedByPort` пуст: открытых дефектов порта нет.
+
+| Набор | Прошло | Пропущено | Всего | Дефектов порта |
+|---|---:|---:|---:|---:|
+| `H2Sharp.EntityFrameworkCore.WindowFunctions.Tests` | 81 | 1 | 82 | 0 |
+| `H2Sharp.EntityFrameworkCore.BinaryFunctions.Tests` | 11 | 0 | 11 | 0 |
+| **Итого** | **92** | **1** | **93** | **0** |
+
+Пропуск — ограничение upstream `Zomp.EFCore.WindowFunctions`: оконная функция внутри
+`ThenBy` не переписывается. Это не дефект порта и не дефект адаптера.

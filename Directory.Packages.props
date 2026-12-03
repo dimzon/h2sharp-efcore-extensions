@@ -7,10 +7,11 @@
     -->
     <ZompVersion>9.0.3-beta</ZompVersion>
     <!--
-      The provider is not on nuget.org yet: the engine it sits on is still a prerelease. The
-      packages are built against the sibling checkout by default; the property below moves it.
+      The provider and engine are published as prerelease packages. The solution builds against
+      the sibling provider checkout by default; H2SharpProviderProject moves it, and
+      UseH2SharpProviderPackage switches the references to the released packages.
     -->
-    <H2SharpProviderVersion>9.0.12-alpha.10</H2SharpProviderVersion>
+    <H2SharpProviderVersion>9.0.12-alpha.13</H2SharpProviderVersion>
     <H2SharpProviderProject Condition="'$(H2SharpProviderProject)' == ''">$(MSBuildThisFileDirectory)..\h2sharp-efcore\src\H2Sharp.EntityFrameworkCore\H2Sharp.EntityFrameworkCore.csproj</H2SharpProviderProject>
   </PropertyGroup>
   <ItemGroup>

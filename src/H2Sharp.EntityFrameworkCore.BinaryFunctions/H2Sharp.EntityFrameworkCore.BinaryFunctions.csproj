@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>H2Sharp.EntityFrameworkCore.BinaryFunctions</RootNamespace>
+    <AssemblyName>H2Sharp.EntityFrameworkCore.BinaryFunctions</AssemblyName>
+    <Description>Binary functions for the H2Sharp Entity Framework Core provider. The provider-agnostic core is the upstream Zomp package; this package is the H2 adapter for it.</Description>
+    <PackageTags>h2;h2sharp;database;Entity Framework Core;entity-framework-core;ef;efcore;orm;sql;binary;varbinary</PackageTags>
+    <IsPackable>true</IsPackable>
+    <!--
+      The query internals of the provider are the extension points of this package: the adapter
+      replaces them one by one, and that is what EF1001 warns about.
+    -->
+    <NoWarn>$(NoWarn);EF1001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Zomp.EFCore.BinaryFunctions" />
+  </ItemGroup>
+
+  <!--
+    The provider is not on nuget.org yet: the engine it sits on is still a prerelease. It comes in as
+    a project reference by default; set UseH2SharpProviderPackage to true to take it from a feed.
+  -->
+  <ItemGroup Condition="'$(UseH2SharpProviderPackage)' != 'true'">
+    <ProjectReference Include="$(H2SharpProviderProject)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseH2SharpProviderPackage)' == 'true'">
+    <PackageReference Include="H2Sharp.EntityFrameworkCore" />
+  </ItemGroup>
+
+</Project>

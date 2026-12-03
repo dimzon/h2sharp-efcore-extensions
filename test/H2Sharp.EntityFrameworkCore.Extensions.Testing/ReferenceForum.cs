@@ -84,6 +84,7 @@ public static class ReferenceForum
         DateTimeOffset date => "TIMESTAMP WITH TIME ZONE '" + date.ToString("yyyy-MM-dd HH:mm:ss.fffffffzzz", CultureInfo.InvariantCulture) + "'",
         DateOnly date => "DATE '" + date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'",
         TimeOnly time => "TIME '" + time.ToString("HH:mm:ss.fffffff", CultureInfo.InvariantCulture) + "'",
+        Guid id => "UUID '" + id.ToString("D", CultureInfo.InvariantCulture) + "'",
         byte[] bytes => "X'" + Convert.ToHexString(bytes) + "'",
         TimeSpan span => span == TimeSpan.FromDays(span.TotalDays) && span.TotalDays == Math.Floor(span.TotalDays)
             ? $"INTERVAL '{span.TotalDays}' DAY"

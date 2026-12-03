@@ -5,7 +5,7 @@
       number says which EF Core the packages are for, the suffix says that the work is not finished.
       The engine is still a prerelease, so the packages that depend on it are prereleases too.
     -->
-    <Version>9.0.0-alpha.1</Version>
+    <Version>9.0.0-alpha.2</Version>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>

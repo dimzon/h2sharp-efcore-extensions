@@ -67,6 +67,7 @@ public static class ForumData
             IsBanned = false,
             Role = UserRole.Administrator,
             Avatar = [1, 2, 3],
+            PublicKey = new Guid("11111111-1111-1111-1111-111111111111"),
         },
         new User
         {
@@ -81,6 +82,7 @@ public static class ForumData
             IsBanned = false,
             Role = UserRole.Moderator,
             Avatar = [],
+            PublicKey = new Guid("22222222-2222-2222-2222-222222222222"),
         },
         new User
         {
@@ -95,6 +97,7 @@ public static class ForumData
             IsBanned = false,
             Role = UserRole.Member,
             Avatar = [9],
+            PublicKey = new Guid("33333333-3333-3333-3333-333333333333"),
         },
         new User
         {
@@ -109,6 +112,7 @@ public static class ForumData
             IsBanned = false,
             Role = UserRole.Member,
             Avatar = [],
+            PublicKey = new Guid("44444444-4444-4444-4444-444444444444"),
         },
         new User
         {
@@ -123,6 +127,7 @@ public static class ForumData
             IsBanned = true,
             Role = UserRole.Guest,
             Avatar = [],
+            PublicKey = new Guid("55555555-5555-5555-5555-555555555555"),
         },
     ];
 

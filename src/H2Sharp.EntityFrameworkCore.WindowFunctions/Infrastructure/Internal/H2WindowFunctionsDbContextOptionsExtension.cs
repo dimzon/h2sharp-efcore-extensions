@@ -1,3 +1,4 @@
+using H2Sharp.EntityFrameworkCore.WindowFunctions.Query.Internal;
 using Zomp.EFCore.WindowFunctions;
 using Zomp.EFCore.WindowFunctions.Infrastructure.Internal;
 
@@ -14,7 +15,15 @@ public class H2WindowFunctionsDbContextOptionsExtension : IDbContextOptionsExten
     public DbContextOptionsExtensionInfo Info => _info ??= new ExtensionInfo(this);
 
     /// <inheritdoc/>
-    public void ApplyServices(IServiceCollection services) => services.AddWindowedFunctionsExtension();
+    public void ApplyServices(IServiceCollection services)
+    {
+        // The plugin of H2 comes before the upstream's one, so that the average of H2 is the one
+        // that is asked. The upstream's plugin is not registered at all: the plugin of H2 carries
+        // the upstream's translator with it.
+        _ = new EntityFrameworkRelationalServicesBuilder(services)
+            .TryAdd<IMethodCallTranslatorPlugin, H2WindowFunctionsTranslatorPlugin>();
+        services.AddWindowedFunctionsExtension();
+    }
 
     /// <inheritdoc/>
     public void Validate(IDbContextOptions options)

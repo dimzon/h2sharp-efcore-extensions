@@ -21,12 +21,12 @@ namespace H2Sharp.EntityFrameworkCore.Extensions.Testing;
 /// </remarks>
 public sealed class ForumDatabase : IDisposable
 {
-    private readonly H2Connection _connection;
+    private readonly H2DataSource _dataSource;
     private readonly DbContextOptions<ForumContext> _options;
 
-    private ForumDatabase(H2Connection connection, DbContextOptions<ForumContext> options)
+    private ForumDatabase(H2DataSource dataSource, DbContextOptions<ForumContext> options)
     {
-        _connection = connection;
+        _dataSource = dataSource;
         _options = options;
     }
 
@@ -55,14 +55,15 @@ public sealed class ForumDatabase : IDisposable
     /// <returns>The database.</returns>
     public static ForumDatabase Empty(string name, Action<H2DbContextOptionsBuilder>? configure = null)
     {
-        var connection = new H2Connection("jdbc:h2:mem:" + name + "_" + Guid.NewGuid().ToString("N"));
-        connection.Open();
+        var dataSource = new H2DataSourceBuilder(
+            "Data Source=" + name + "_" + Guid.NewGuid().ToString("N") + ";Storage=Memory")
+            .Build();
 
         var options = new DbContextOptionsBuilder<ForumContext>()
-            .UseH2(connection, configure)
+            .UseH2(dataSource, configure)
             .Options;
 
-        return new ForumDatabase(connection, options);
+        return new ForumDatabase(dataSource, options);
     }
 
     /// <summary>
@@ -74,5 +75,5 @@ public sealed class ForumDatabase : IDisposable
 
     /// <inheritdoc />
     public void Dispose()
-        => _connection.Dispose();
+        => _dataSource.Dispose();
 }
