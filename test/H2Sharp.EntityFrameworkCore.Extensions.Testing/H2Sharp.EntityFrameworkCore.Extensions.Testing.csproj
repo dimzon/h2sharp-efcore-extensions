@@ -17,8 +17,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(UseH2SharpProviderPackage)' != 'true'">
     <ProjectReference Include="$(H2SharpProviderProject)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseH2SharpProviderPackage)' == 'true'">
+    <PackageReference Include="H2Sharp.EntityFrameworkCore" />
   </ItemGroup>
 
   <ItemGroup>

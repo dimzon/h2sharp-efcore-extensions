@@ -6,6 +6,7 @@
     <AssemblyName>H2Sharp.EntityFrameworkCore.WindowFunctions</AssemblyName>
     <Description>Window functions for the H2Sharp Entity Framework Core provider. The provider-agnostic core is the upstream Zomp package; this package is the H2 adapter for it.</Description>
     <PackageTags>h2;h2sharp;database;Entity Framework Core;entity-framework-core;ef;efcore;orm;sql;window functions;analytics</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsPackable>true</IsPackable>
     <!--
       The query internals of the provider are the extension points of this package: the adapter
@@ -19,9 +20,14 @@
     <PackageReference Include="Zomp.EFCore.WindowFunctions" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
+  </ItemGroup>
+
   <!--
-    The provider is not on nuget.org yet: the engine it sits on is still a prerelease. It comes in as
-    a project reference by default; set UseH2SharpProviderPackage to true to take it from a feed.
+    The provider and the engine are published as prerelease packages. Build against the sibling
+    provider checkout by default; set UseH2SharpProviderPackage to true to take the provider
+    from nuget.org, which is what the published package references.
   -->
   <ItemGroup Condition="'$(UseH2SharpProviderPackage)' != 'true'">
     <ProjectReference Include="$(H2SharpProviderProject)" />

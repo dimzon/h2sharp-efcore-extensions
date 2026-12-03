@@ -25,6 +25,20 @@
 который подставляет в провайдер точки расширения EF Core, специфичные для H2. Откуда
 взят форк и что в нём переименовано — в [UPSTREAM.md](UPSTREAM.md).
 
+## Пакеты
+
+| Пакет | Что внутри |
+|---|---|
+| [`H2Sharp.EntityFrameworkCore.WindowFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.WindowFunctions) | оконные функции |
+| [`H2Sharp.EntityFrameworkCore.BinaryFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.BinaryFunctions) | бинарные функции |
+
+Оба пакета — prerelease `9.0.0-alpha.3`: движок H2Sharp ещё `0.x`.
+
+```bash
+dotnet add package H2Sharp.EntityFrameworkCore.WindowFunctions --version 9.0.0-alpha.3
+dotnet add package H2Sharp.EntityFrameworkCore.BinaryFunctions --version 9.0.0-alpha.3
+```
+
 ## Как пользоваться
 
 ```csharp
