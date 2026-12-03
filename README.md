@@ -27,7 +27,8 @@
 Провайдерно-независимое ядро не форкуется: `Zomp.EFCore.WindowFunctions` и
 `Zomp.EFCore.BinaryFunctions` берутся из nuget.org. Форкуется только адаптер — слой,
 который подставляет в провайдер точки расширения EF Core, специфичные для H2. Откуда
-взят форк и что в нём переименовано — в [UPSTREAM.md](UPSTREAM.md).
+взят форк и что в нём переименовано — в
+[UPSTREAM.md](https://github.com/dimzon/h2sharp-efcore-extensions/blob/main/UPSTREAM.md).
 
 ## Пакеты
 
@@ -209,4 +210,4 @@ H2 2.5. Путь к jar'у берётся из `H2SHARP_REFERENCE_H2_JAR`, а е
 пропускается, а не падает: отсутствие эталона не является дефектом адаптера.
 
 Расхождения между тем, что пишет адаптер, и тем, что умеет порт, перечислены в
-[docs/DIVERGENCES.md](docs/DIVERGENCES.md).
+[docs/DIVERGENCES.md](https://github.com/dimzon/h2sharp-efcore-extensions/blob/main/docs/DIVERGENCES.md).
