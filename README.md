@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/h2sharp-icon-512.png" alt="H2Sharp" width="120">
+</p>
+
 # H2Sharp.EntityFrameworkCore.Extensions
 
 Расширения Entity Framework Core для **H2Sharp** — порта H2 Database 2.5 на C#
@@ -56,8 +60,8 @@ options.UseBinaryFunctions();
 
 ## Какие оконные функции поддержаны
 
-Адаптер покрывает все оконные функции, которые предоставляет upstream
-`Zomp.EFCore.WindowFunctions 9.0.3`:
+Адаптер покрывает всё, что предоставляет upstream `Zomp.EFCore.WindowFunctions 9.0.3-beta`,
+и добавляет функции, которые умеет H2 2.5, но upstream не оборачивает:
 
 | Группа | Функции |
 |---|---|
@@ -106,7 +110,7 @@ var counts = context.Posts
             .Groups()                    // единица фрейма
             .GroupsFromPreceding(1)      // начало
             .GroupsToCurrentRow()        // конец
-            .GroupsExcludeTies()));      // исключение из фрейма
+            .GroupsExcludeTies()));       // исключение из фрейма
 ```
 
 Методы границ `GROUPS` названы с префиксом `Groups`, потому что имена `FromUnbounded`,
@@ -144,6 +148,42 @@ H2 `AVG` отвечает `DOUBLE PRECISION`, поэтому `Avg<int, double>`.
 `double` H2 отвечает `DECFLOAT` — типом, который держит десятичную дробь точно, — поэтому
 `Avg<double, decimal>`.
 
+## Какие бинарные функции поддержаны
+
+Адаптер даёт H2-реализацию функций upstream `Zomp.EFCore.BinaryFunctions 9.0.3-beta`:
+
+| Функция | Что делает | Результат |
+|---|---|---|
+| `GetBytes(value)` | байты значения, старший байт первым | `byte[]`, `byte[]?` для nullable-входа |
+| `Concat(left, right)` | склеивает байты | `byte[]?` |
+| `Substring(bytes, start, length)` | срез байтов; `start` считается с 1, как в H2 | `byte[]?` |
+| `ToValue<T>(bytes)` | число из байтов | `T?` |
+| `BinaryCast<TFrom, TTo>(value)` | читает младшие байты как более узкое или широкое число | `TTo`, `TTo?` для nullable-входа |
+
+`GetBytes` поддерживает `TINYINT`, `SMALLINT`, `INTEGER`, `BIGINT`, `BOOLEAN`, `UUID`,
+`VARCHAR` (UTF-8) и `VARBINARY`. Для `BOOLEAN` приведения к `VARBINARY` в H2 2.5 нет, поэтому
+байт `01`/`00` пишет сам адаптер через `CASE`. У `DOUBLE PRECISION`, `REAL`, `NUMERIC`,
+`DATE`, `TIME` и `TIMESTAMP` приведения к `VARBINARY` в H2 2.5 тоже нет — `GetBytes` для них
+отвечает ошибкой преобразования, как и эталон.
+
+Байты H2 — big-endian: число из четырёх байт пишется от старшего к младшему. `ToValue<T>`
+читает число, только когда двоичное значение ровно ширины целевого типа; `BinaryCast` берёт
+из него младшие байты.
+
+```csharp
+using H2Sharp.EntityFrameworkCore.BinaryFunctions;
+
+var rows = context.Users
+    .OrderBy(u => u.Id)
+    .Select(u => new
+    {
+        Bytes = EF.Functions.GetBytes(u.Id),
+        Id = EF.Functions.ToValue<int>(EF.Functions.GetBytes(u.Id)),
+        Narrow = EF.Functions.BinaryCast<int, short>(u.Id + 65536),
+    })
+    .ToList();
+```
+
 ## Тесты
 
 ```bash
@@ -151,8 +191,10 @@ dotnet build H2Sharp.EntityFrameworkCore.Extensions.sln -c Release
 dotnet test H2Sharp.EntityFrameworkCore.Extensions.sln -c Release --no-build
 ```
 
-По умолчанию берётся выпущенный пакет `H2Sharp`; `-p:H2SharpProject=../h2sharp/src/H2Sharp/H2Sharp.csproj`
-переключает сборку на локальный checkout движка.
+По умолчанию провайдер берётся из соседнего checkout `../h2sharp-efcore`, а движок — из
+выпущенного пакета `H2Sharp`. `-p:UseH2SharpProviderPackage=true` берёт из nuget.org и
+провайдер — так собирается опубликованный пакет; `-p:H2SharpProject=../h2sharp/src/H2Sharp/H2Sharp.csproj`
+переключает движок на локальный checkout.
 
 Прогон раздваивается, как и в провайдере:
 

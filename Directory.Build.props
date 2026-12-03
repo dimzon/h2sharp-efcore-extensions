@@ -20,6 +20,7 @@
     <RepositoryUrl>https://github.com/dimzon/h2sharp-efcore-extensions.git</RepositoryUrl>
     <PackageProjectUrl>https://github.com/dimzon/h2sharp-efcore-extensions</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageIcon>assets/h2sharp-icon-512.png</PackageIcon>
     <Copyright>Copyright 2026 © The H2Sharp contributors</Copyright>
     <Company>H2Sharp</Company>
     <Authors>The H2Sharp contributors</Authors>
@@ -29,6 +30,10 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)assets\h2sharp-icon-512.png" Pack="true" PackagePath="assets\" Link="assets\h2sharp-icon-512.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <Using Include="System.Diagnostics" />
