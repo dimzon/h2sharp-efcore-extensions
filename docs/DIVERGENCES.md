@@ -94,10 +94,11 @@ PostgreSQL.
 ## H2-функции поверх upstream API
 
 В API `Zomp.EFCore.WindowFunctions 9.0.3` нет `CUME_DIST`, `NTILE`, `FIRST_VALUE`,
-`LAST_VALUE`, `NTH_VALUE` и `RATIO_TO_REPORT`, хотя H2 2.5 их умеет. Это не дефект порта:
-это граница upstream-ядра. Адаптер закрывает её методами `H2WindowFunctionsExtensions` и
-translator-ом, который строит тот же `WindowFunctionExpression`, что и upstream. SQL
-генерирует upstream, а эталон H2 2.5 его принимает. Тесты — `ForumH2WindowFunctionsTests`.
+`LAST_VALUE`, `NTH_VALUE`, `RATIO_TO_REPORT`, `LISTAGG`, `ARRAY_AGG`, `MEDIAN`,
+`JSON_ARRAYAGG` и `JSON_OBJECTAGG`, хотя H2 2.5 их умеет. Это не дефект порта: это граница
+upstream-ядра. Адаптер закрывает её методами `H2WindowFunctionsExtensions` и translator-ом,
+который строит тот же `WindowFunctionExpression`, что и upstream. SQL генерирует upstream,
+а эталон H2 2.5 его принимает. Тесты — `ForumH2WindowFunctionsTests`.
 
 Фреймы `GROUPS`/`EXCLUDE` пока не обёрнуты: в upstream `WindowFunctionExpression` нет
 соответствующих типов фреймов.
