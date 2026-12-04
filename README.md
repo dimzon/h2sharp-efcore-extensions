@@ -10,6 +10,15 @@
 
 Провайдер H2Sharp — <https://github.com/dimzon/h2sharp-efcore>.
 
+## Документация и проекты
+
+| | |
+|---|---|
+| **Документация** | [dimzon.github.io/h2sharp-site](https://dimzon.github.io/h2sharp-site/) — SQL-справочник, .NET API и статус |
+| **Движок** | [H2Sharp](https://github.com/dimzon/h2sharp) — [`H2Sharp`](https://www.nuget.org/packages/H2Sharp) |
+| **EF Core провайдер** | [H2Sharp.EntityFrameworkCore](https://github.com/dimzon/h2sharp-efcore) — [`H2Sharp.EntityFrameworkCore`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore) |
+| **linq2db провайдер** | [H2Sharp.Linq2Db](https://github.com/dimzon/h2sharp-linq2db) — [`H2Sharp.Linq2Db`](https://www.nuget.org/packages/H2Sharp.Linq2Db) |
+
 > **Статус: alpha, наборы зелёные.** Проходят **102** теста, **1** пропущен из-за
 > ограничения upstream, тестов с `BlockedByPort` нет: всё, что спрашивают наборы, порт
 > читает.
@@ -37,11 +46,11 @@
 | [`H2Sharp.EntityFrameworkCore.WindowFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.WindowFunctions) | оконные функции |
 | [`H2Sharp.EntityFrameworkCore.BinaryFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.BinaryFunctions) | бинарные функции |
 
-Оба пакета — prerelease `9.0.0-alpha.3`: движок H2Sharp ещё `0.x`.
+Оба пакета — prerelease `9.0.0-alpha.4`: движок H2Sharp ещё `0.x`.
 
 ```bash
-dotnet add package H2Sharp.EntityFrameworkCore.WindowFunctions --version 9.0.0-alpha.3
-dotnet add package H2Sharp.EntityFrameworkCore.BinaryFunctions --version 9.0.0-alpha.3
+dotnet add package H2Sharp.EntityFrameworkCore.WindowFunctions --version 9.0.0-alpha.4
+dotnet add package H2Sharp.EntityFrameworkCore.BinaryFunctions --version 9.0.0-alpha.4
 ```
 
 ## Как пользоваться

@@ -11,7 +11,7 @@
       the sibling provider checkout by default; H2SharpProviderProject moves it, and
       UseH2SharpProviderPackage switches the references to the released packages.
     -->
-    <H2SharpProviderVersion>9.0.12-alpha.13</H2SharpProviderVersion>
+    <H2SharpProviderVersion>9.0.12-alpha.14</H2SharpProviderVersion>
     <H2SharpProviderProject Condition="'$(H2SharpProviderProject)' == ''">$(MSBuildThisFileDirectory)..\h2sharp-efcore\src\H2Sharp.EntityFrameworkCore\H2Sharp.EntityFrameworkCore.csproj</H2SharpProviderProject>
   </PropertyGroup>
   <ItemGroup>
