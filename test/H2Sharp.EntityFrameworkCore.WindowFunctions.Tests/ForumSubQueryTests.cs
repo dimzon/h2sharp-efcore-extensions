@@ -24,7 +24,7 @@ public class ForumSubQueryTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void The_first_post_is_chosen_by_a_window_function_in_the_where()
     {
         using var database = Database(nameof(The_first_post_is_chosen_by_a_window_function_in_the_where));
@@ -40,7 +40,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void The_first_post_of_every_topic_is_chosen_by_a_window_function_in_the_where()
     {
         using var database = Database(nameof(The_first_post_of_every_topic_is_chosen_by_a_window_function_in_the_where));
@@ -57,7 +57,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1", "5", "7", "8", "10", "12", "14"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void The_only_post_is_chosen_by_a_window_function_in_the_where()
     {
         using var database = Database(nameof(The_only_post_is_chosen_by_a_window_function_in_the_where));
@@ -74,7 +74,7 @@ public class ForumSubQueryTests
         Assert.Equal(1, actual.Id);
     }
 
-    [Fact]
+    [OracleFact]
     public void Two_window_functions_in_the_where_choose_the_same_post()
     {
         using var database = Database(nameof(Two_window_functions_in_the_where_choose_the_same_post));
@@ -91,7 +91,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_window_function_inside_another_one()
     {
         using var database = Database(nameof(A_window_function_inside_another_one));
@@ -109,7 +109,7 @@ public class ForumSubQueryTests
         Assert.Equal(14, actual.Length);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_window_function_inside_another_one_inside_another_one()
     {
         using var database = Database(nameof(A_window_function_inside_another_one_inside_another_one));
@@ -126,7 +126,7 @@ public class ForumSubQueryTests
         Assert.Equal(14, actual.Length);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_window_function_in_the_order()
     {
         using var database = Database(nameof(A_window_function_in_the_order));
@@ -143,7 +143,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_nested_window_function_in_the_order()
     {
         using var database = Database(nameof(A_nested_window_function_in_the_order));
@@ -160,7 +160,7 @@ public class ForumSubQueryTests
         Assert.Equal(14, actual.Length);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_window_function_in_the_second_order()
     {
         using var database = Database(nameof(A_window_function_in_the_second_order));
@@ -196,7 +196,7 @@ public class ForumSubQueryTests
         Assert.Equal(14, actual.Length);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_nested_window_function_in_the_where()
     {
         using var database = Database(nameof(A_nested_window_function_in_the_where));
@@ -212,7 +212,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void The_dense_rank_in_the_where_chooses_a_group()
     {
         using var database = Database(nameof(The_dense_rank_in_the_where_chooses_a_group));
@@ -228,7 +228,7 @@ public class ForumSubQueryTests
         Assert.Equal(["5", "6"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void The_maximum_in_the_where_chooses_a_post()
     {
         using var database = Database(nameof(The_maximum_in_the_where_chooses_a_post));
@@ -244,7 +244,7 @@ public class ForumSubQueryTests
         Assert.Equal(["14"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_select_and_a_where_of_a_window_function()
     {
         using var database = Database(nameof(A_select_and_a_where_of_a_window_function));
@@ -263,7 +263,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_window_function_in_a_select_and_in_a_where()
     {
         using var database = Database(nameof(A_window_function_in_a_select_and_in_a_where));
@@ -283,7 +283,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_join_with_a_window_function()
     {
         using var database = Database(nameof(A_join_with_a_window_function));
@@ -308,7 +308,7 @@ public class ForumSubQueryTests
         Assert.Equal(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_where_after_a_join_with_a_window_function()
     {
         using var database = Database(nameof(A_where_after_a_join_with_a_window_function));

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="xunit.core" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UseH2SharpProviderPackage)' != 'true'">

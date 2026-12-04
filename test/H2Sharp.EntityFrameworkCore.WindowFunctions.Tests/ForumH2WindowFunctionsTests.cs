@@ -15,7 +15,7 @@ public class ForumH2WindowFunctionsTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Cume_dist_of_the_ordered_rows()
     {
         using var database = Database(nameof(Cume_dist_of_the_ordered_rows));
@@ -37,7 +37,7 @@ public class ForumH2WindowFunctionsTests
         Assert.Equal(1.0, actual[^1], 12);
     }
 
-    [Fact]
+    [OracleFact]
     public void Ntile_splits_the_ordered_rows()
     {
         using var database = Database(nameof(Ntile_splits_the_ordered_rows));
@@ -54,7 +54,7 @@ public class ForumH2WindowFunctionsTests
         Assert.Equal("3", actual[^1]);
     }
 
-    [Fact]
+    [OracleFact]
     public void First_and_last_value_of_the_whole_frame()
     {
         using var database = Database(nameof(First_and_last_value_of_the_whole_frame));
@@ -77,7 +77,7 @@ public class ForumH2WindowFunctionsTests
         Assert.Equal(expected.Select(row => row[1]).ToArray(), actual.Select(row => row.Last.ToString(CultureInfo.InvariantCulture)).ToArray());
     }
 
-    [Fact]
+    [OracleFact]
     public void The_nth_value_of_the_frame()
     {
         using var database = Database(nameof(The_nth_value_of_the_frame));
@@ -95,7 +95,7 @@ public class ForumH2WindowFunctionsTests
         Assert.All(actual, value => Assert.Equal("2", value));
     }
 
-    [Fact]
+    [OracleFact]
     public void Ratio_to_report_within_a_partition()
     {
         using var database = Database(nameof(Ratio_to_report_within_a_partition));
@@ -115,7 +115,7 @@ public class ForumH2WindowFunctionsTests
         }
     }
 
-    [Fact]
+    [OracleFact]
     public void List_agg_joins_the_values_of_the_frame()
     {
         using var database = Database(nameof(List_agg_joins_the_values_of_the_frame));
@@ -133,7 +133,7 @@ public class ForumH2WindowFunctionsTests
         Assert.Equal("1,2,3,4,5,6,7,8,9,10,11,12,13,14", actual[^1]);
     }
 
-    [Fact]
+    [OracleFact]
     public void Array_agg_collects_the_values_of_the_frame()
     {
         using var database = Database(nameof(Array_agg_collects_the_values_of_the_frame));
@@ -150,7 +150,7 @@ public class ForumH2WindowFunctionsTests
         Assert.Equal(Enumerable.Range(1, 14), actual[^1]);
     }
 
-    [Fact]
+    [OracleFact]
     public void Median_of_the_frame()
     {
         using var database = Database(nameof(Median_of_the_frame));
@@ -170,7 +170,7 @@ public class ForumH2WindowFunctionsTests
         }
     }
 
-    [Fact]
+    [OracleFact]
     public void Json_array_agg_collects_the_values_of_the_frame()
     {
         using var database = Database(nameof(Json_array_agg_collects_the_values_of_the_frame));
@@ -196,7 +196,7 @@ public class ForumH2WindowFunctionsTests
             actual[^1].RootElement.GetRawText());
     }
 
-    [Fact]
+    [OracleFact]
     public void Json_object_agg_collects_the_pairs_of_the_frame()
     {
         using var database = Database(nameof(Json_object_agg_collects_the_pairs_of_the_frame));

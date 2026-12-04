@@ -24,7 +24,7 @@ public class ForumRankTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Row_number_of_everything()
     {
         using var database = Database(nameof(Row_number_of_everything));
@@ -43,7 +43,7 @@ public class ForumRankTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Row_number_within_a_partition()
     {
         using var database = Database(nameof(Row_number_within_a_partition));
@@ -62,7 +62,7 @@ public class ForumRankTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Row_number_of_the_posts_of_a_topic()
     {
         using var database = Database(nameof(Row_number_of_the_posts_of_a_topic));
@@ -86,7 +86,7 @@ public class ForumRankTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Rank_within_the_order()
     {
         using var database = Database(nameof(Rank_within_the_order));
@@ -105,7 +105,7 @@ public class ForumRankTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Dense_rank_within_the_order()
     {
         using var database = Database(nameof(Dense_rank_within_the_order));
@@ -124,7 +124,7 @@ public class ForumRankTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Rank_of_the_topics_by_their_views()
     {
         using var database = Database(nameof(Rank_of_the_topics_by_their_views));
@@ -160,7 +160,7 @@ public class ForumRankTests
         Assert.Equal(wantedDense, actualDense);
     }
 
-    [Fact]
+    [OracleFact]
     public void Percent_rank_within_the_order()
     {
         using var database = Database(nameof(Percent_rank_within_the_order));

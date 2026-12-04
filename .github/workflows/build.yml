@@ -25,10 +25,13 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         config: [Release]
 
+    env:
+      H2SHARP_REFERENCE_H2_JAR: ${{ github.workspace }}/h2sharp/reference/h2/h2/target/h2-2.5.259-SNAPSHOT.jar
+
     steps:
-      # The three repositories are siblings: the extensions refer to the provider, and the
-      # provider refers to the engine. The engine is not on nuget.org yet, so it comes as a
-      # checkout rather than as a package.
+      # The repositories are siblings: the extensions refer to the provider, and the provider
+      # refers to the engine. The checkouts are the heads of the three projects, so the adapter
+      # is tested against what is being worked on, not against the last published packages.
       - name: Checkout the extensions
         uses: actions/checkout@v4
         with:
@@ -48,6 +51,30 @@ jobs:
 
       - name: Setup .NET Core SDK
         uses: actions/setup-dotnet@v4
+
+      # The adapter's answers are checked against H2 2.5 on the JVM, not against the port.
+      # The reference is the pinned revision the engine is written against.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25.0.4+7.0.LTS'
+
+      - name: Checkout reference H2 at the pinned revision
+        working-directory: h2sharp
+        shell: bash
+        run: |
+          set -euo pipefail
+          rev="$(tr -d '[:space:]' < reference/H2_COMMIT.txt)"
+          git clone -q https://github.com/h2database/h2database.git reference/h2
+          git -C reference/h2 fetch -q --depth 1 origin "$rev"
+          git -C reference/h2 checkout -q FETCH_HEAD
+          echo "reference/h2 pinned at $rev"
+
+      - name: Build reference H2 jar
+        working-directory: h2sharp/reference/h2/h2
+        shell: bash
+        run: mvn -B -q -DskipTests package
 
       - name: Build
         run: dotnet build --configuration ${{ matrix.config }}

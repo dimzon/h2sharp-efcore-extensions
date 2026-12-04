@@ -22,7 +22,7 @@ public class ForumAvgTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Average_of_everything_is_the_same_for_every_row()
     {
         using var database = Database(nameof(Average_of_everything_is_the_same_for_every_row));
@@ -39,7 +39,7 @@ public class ForumAvgTests
         Assert.All(actual, average => Assert.Equal(7.5, average, 9));
     }
 
-    [Fact]
+    [OracleFact]
     public void Average_within_a_partition()
     {
         using var database = Database(nameof(Average_within_a_partition));
@@ -58,7 +58,7 @@ public class ForumAvgTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Average_of_a_double_within_a_partition()
     {
         using var database = Database(nameof(Average_of_a_double_within_a_partition));
@@ -77,7 +77,7 @@ public class ForumAvgTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Average_of_a_number_that_is_not_always_there()
     {
         using var database = Database(nameof(Average_of_a_number_that_is_not_always_there));

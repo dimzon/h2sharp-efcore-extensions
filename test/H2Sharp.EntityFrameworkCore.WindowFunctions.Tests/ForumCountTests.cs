@@ -23,7 +23,7 @@ public class ForumCountTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Count_of_everything_is_the_same_for_every_row()
     {
         using var database = Database(nameof(Count_of_everything_is_the_same_for_every_row));
@@ -40,7 +40,7 @@ public class ForumCountTests
         Assert.All(actual, count => Assert.Equal("14", count));
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_of_the_rows_is_the_same_for_every_row()
     {
         using var database = Database(nameof(Count_of_the_rows_is_the_same_for_every_row));
@@ -57,7 +57,7 @@ public class ForumCountTests
         Assert.All(actual, count => Assert.Equal("14", count));
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_of_the_column_that_is_not_always_there()
     {
         using var database = Database(nameof(Count_of_the_column_that_is_not_always_there));
@@ -74,7 +74,7 @@ public class ForumCountTests
         Assert.All(actual, count => Assert.Equal("3", count));
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_between_the_current_row_and_the_next()
     {
         using var database = Database(nameof(Count_between_the_current_row_and_the_next));
@@ -95,7 +95,7 @@ public class ForumCountTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_between_two_preceding()
     {
         using var database = Database(nameof(Count_between_two_preceding));
@@ -114,7 +114,7 @@ public class ForumCountTests
         Assert.Equal(["0", "1", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_between_two_following()
     {
         using var database = Database(nameof(Count_between_two_following));
@@ -135,7 +135,7 @@ public class ForumCountTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_between_the_following_and_the_end()
     {
         using var database = Database(nameof(Count_between_the_following_and_the_end));
@@ -156,7 +156,7 @@ public class ForumCountTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_within_a_partition()
     {
         using var database = Database(nameof(Count_within_a_partition));
@@ -175,7 +175,7 @@ public class ForumCountTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_within_two_partitions()
     {
         using var database = Database(nameof(Count_within_two_partitions));
@@ -196,7 +196,7 @@ public class ForumCountTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Count_of_a_wider_number()
     {
         using var database = Database(nameof(Count_of_a_wider_number));

@@ -13,7 +13,7 @@ public class ForumFrameTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void A_rows_frame_runs_from_the_start_to_the_current_row()
     {
         using var database = Database(nameof(A_rows_frame_runs_from_the_start_to_the_current_row));
@@ -35,7 +35,7 @@ public class ForumFrameTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_range_frame_runs_from_the_start_to_the_current_row()
     {
         using var database = Database(nameof(A_range_frame_runs_from_the_start_to_the_current_row));
@@ -57,7 +57,7 @@ public class ForumFrameTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void The_window_is_ordered_by_two_columns()
     {
         using var database = Database(nameof(The_window_is_ordered_by_two_columns));
@@ -76,7 +76,7 @@ public class ForumFrameTests
         Assert.Equal(expected, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_rows_frame_excludes_the_current_row()
     {
         using var database = Database(nameof(A_rows_frame_excludes_the_current_row));
@@ -102,7 +102,7 @@ public class ForumFrameTests
         Assert.Equal("13", actual[^1]);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_range_frame_excludes_the_ties_of_the_current_row()
     {
         using var database = Database(nameof(A_range_frame_excludes_the_ties_of_the_current_row));
@@ -124,7 +124,7 @@ public class ForumFrameTests
         Assert.Equal(expected, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_groups_frame_with_exclusion_runs()
     {
         using var database = Database(nameof(A_groups_frame_with_exclusion_runs));
@@ -150,7 +150,7 @@ public class ForumFrameTests
         Assert.Equal("13", actual[^1]);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_groups_frame_with_group_exclusion_runs()
     {
         using var database = Database(nameof(A_groups_frame_with_group_exclusion_runs));
@@ -174,7 +174,7 @@ public class ForumFrameTests
         Assert.Equal(expected, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void A_groups_frame_with_ties_exclusion_runs()
     {
         using var database = Database(nameof(A_groups_frame_with_ties_exclusion_runs));

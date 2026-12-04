@@ -23,7 +23,7 @@ public class ForumNullTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Row_number_with_a_check_for_a_null_in_the_order()
     {
         using var database = Database(nameof(Row_number_with_a_check_for_a_null_in_the_order));
@@ -44,7 +44,7 @@ public class ForumNullTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_of_an_expression_with_a_check_for_a_null()
     {
         using var database = Database(nameof(Max_of_an_expression_with_a_check_for_a_null));
@@ -61,7 +61,7 @@ public class ForumNullTests
         Assert.All(actual, max => Assert.Equal("5", max));
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_within_a_partition_with_a_check_for_a_null()
     {
         using var database = Database(nameof(Max_within_a_partition_with_a_check_for_a_null));

@@ -15,7 +15,7 @@ public class ForumMinTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Min_of_everything_is_the_same_for_every_row()
     {
         using var database = Database(nameof(Min_of_everything_is_the_same_for_every_row));
@@ -32,7 +32,7 @@ public class ForumMinTests
         Assert.All(actual, min => Assert.Equal("1", min));
     }
 
-    [Fact]
+    [OracleFact]
     public void Min_with_an_order()
     {
         using var database = Database(nameof(Min_with_an_order));
@@ -48,7 +48,7 @@ public class ForumMinTests
         Assert.Equal(expected, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Min_within_a_partition()
     {
         using var database = Database(nameof(Min_within_a_partition));
@@ -64,7 +64,7 @@ public class ForumMinTests
         Assert.Equal(expected, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Min_between_the_current_row_and_the_next()
     {
         using var database = Database(nameof(Min_between_the_current_row_and_the_next));
@@ -84,7 +84,7 @@ public class ForumMinTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Min_between_the_following_and_the_end()
     {
         using var database = Database(nameof(Min_between_the_following_and_the_end));

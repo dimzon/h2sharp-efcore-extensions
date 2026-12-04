@@ -23,7 +23,7 @@ public class ForumSumTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Sum_of_everything_is_the_same_for_every_row()
     {
         using var database = Database(nameof(Sum_of_everything_is_the_same_for_every_row));
@@ -40,7 +40,7 @@ public class ForumSumTests
         Assert.All(actual, sum => Assert.Equal("105", sum));
     }
 
-    [Fact]
+    [OracleFact]
     public void Sum_within_a_partition()
     {
         using var database = Database(nameof(Sum_within_a_partition));
@@ -59,7 +59,7 @@ public class ForumSumTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Sum_within_a_partition_and_an_order()
     {
         using var database = Database(nameof(Sum_within_a_partition_and_an_order));
@@ -80,7 +80,7 @@ public class ForumSumTests
             actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Sum_of_the_votes_of_the_posts_of_a_topic()
     {
         using var database = Database(nameof(Sum_of_the_votes_of_the_posts_of_a_topic));

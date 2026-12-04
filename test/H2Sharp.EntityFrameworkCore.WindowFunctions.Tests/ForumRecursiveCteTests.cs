@@ -7,7 +7,7 @@ namespace H2Sharp.EntityFrameworkCore.WindowFunctions.Tests;
 /// </summary>
 public sealed class ForumRecursiveCteTests
 {
-    [Fact]
+    [OracleFact]
     public void Recursive_cte_is_read_through_the_provider()
     {
         using var database = ForumDatabase.Filled(
@@ -31,7 +31,7 @@ public sealed class ForumRecursiveCteTests
         Assert.Equal(["5050"], actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Recursive_cte_can_read_a_table()
     {
         using var database = ForumDatabase.Filled(

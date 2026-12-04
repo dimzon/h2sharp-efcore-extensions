@@ -27,7 +27,7 @@ public class ForumAnalyticTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Lead_by_two_rows()
     {
         using var database = Database(nameof(Lead_by_two_rows));
@@ -46,7 +46,7 @@ public class ForumAnalyticTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Lead_by_two_rows_with_the_null_handling_left_out()
     {
         using var database = Database(nameof(Lead_by_two_rows_with_the_null_handling_left_out));
@@ -65,7 +65,7 @@ public class ForumAnalyticTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Lead_that_respects_the_nulls()
     {
         using var database = Database(nameof(Lead_that_respects_the_nulls));
@@ -89,7 +89,7 @@ public class ForumAnalyticTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Lead_that_ignores_the_nulls()
     {
         using var database = Database(nameof(Lead_that_ignores_the_nulls));
@@ -122,7 +122,7 @@ public class ForumAnalyticTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Lag_by_one_row()
     {
         using var database = Database(nameof(Lag_by_one_row));
@@ -141,7 +141,7 @@ public class ForumAnalyticTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Lead_and_lag_over_the_posts_of_a_topic()
     {
         using var database = Database(nameof(Lead_and_lag_over_the_posts_of_a_topic));

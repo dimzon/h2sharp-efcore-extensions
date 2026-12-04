@@ -25,7 +25,7 @@ public class ForumMaxTests
     private static ForumDatabase Database(string name)
         => ForumDatabase.Filled(name, options => options.UseWindowFunctions());
 
-    [Fact]
+    [OracleFact]
     public void Max_of_everything_is_the_same_for_every_row()
     {
         using var database = Database(nameof(Max_of_everything_is_the_same_for_every_row));
@@ -42,7 +42,7 @@ public class ForumMaxTests
         Assert.All(actual, max => Assert.Equal("14", max));
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_of_the_expression_differs_from_the_max_of_the_column()
     {
         using var database = Database(nameof(Max_of_the_expression_differs_from_the_max_of_the_column));
@@ -66,7 +66,7 @@ public class ForumMaxTests
         Assert.All(actual, row => Assert.Equal("28", row.MaxTimesTwo?.ToString(CultureInfo.InvariantCulture)));
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_with_an_order()
     {
         using var database = Database(nameof(Max_with_an_order));
@@ -87,7 +87,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_of_the_views_of_the_topics_of_a_forum()
     {
         using var database = Database(nameof(Max_of_the_views_of_the_topics_of_a_forum));
@@ -111,7 +111,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_of_a_column_that_is_not_always_there()
     {
         using var database = Database(nameof(Max_of_a_column_that_is_not_always_there));
@@ -128,7 +128,7 @@ public class ForumMaxTests
         Assert.All(actual, max => Assert.Equal("The announcement is kept for the history.", max));
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_between_the_current_row_and_the_next()
     {
         using var database = Database(nameof(Max_between_the_current_row_and_the_next));
@@ -149,7 +149,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_between_two_preceding()
     {
         using var database = Database(nameof(Max_between_two_preceding));
@@ -170,7 +170,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_between_two_following()
     {
         using var database = Database(nameof(Max_between_two_following));
@@ -191,7 +191,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_between_the_following_and_the_end()
     {
         using var database = Database(nameof(Max_between_the_following_and_the_end));
@@ -213,7 +213,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_within_a_partition()
     {
         using var database = Database(nameof(Max_within_a_partition));
@@ -232,7 +232,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_within_two_partitions()
     {
         using var database = Database(nameof(Max_within_two_partitions));
@@ -253,7 +253,7 @@ public class ForumMaxTests
         Assert.Equal(wanted, actual);
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_of_a_wider_number()
     {
         using var database = Database(nameof(Max_of_a_wider_number));
@@ -270,7 +270,7 @@ public class ForumMaxTests
         Assert.All(actual, max => Assert.Equal("14", max));
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_of_a_number_written_as_a_string()
     {
         using var database = Database(nameof(Max_of_a_number_written_as_a_string));
@@ -287,7 +287,7 @@ public class ForumMaxTests
         Assert.All(actual, max => Assert.Equal("7", max));
     }
 
-    [Fact]
+    [OracleFact]
     public void Max_of_the_bytes_of_a_picture()
     {
         using var database = Database(nameof(Max_of_the_bytes_of_a_picture));
