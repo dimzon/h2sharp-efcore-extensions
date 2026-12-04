@@ -27,6 +27,7 @@ jobs:
 
     env:
       H2SHARP_REFERENCE_H2_JAR: ${{ github.workspace }}/h2sharp/reference/h2/h2/target/h2-2.5.259-SNAPSHOT.jar
+      H2SHARP_PROJECT_PATH: ${{ github.workspace }}/h2sharp/src/H2Sharp/H2Sharp.csproj
 
     steps:
       # The repositories are siblings: the extensions refer to the provider, and the provider
@@ -77,12 +78,12 @@ jobs:
         run: mvn -B -q -DskipTests package
 
       - name: Build
-        run: dotnet build --configuration ${{ matrix.config }}
+        run: dotnet build --configuration ${{ matrix.config }} -p:H2SharpProject="$H2SHARP_PROJECT_PATH"
         working-directory: h2sharp-efcore-extensions
         shell: bash
 
       - name: Test
-        run: dotnet test --configuration ${{ matrix.config }} --no-build --logger "GitHubActions;report-warnings=false"
+        run: dotnet test --configuration ${{ matrix.config }} --no-build -p:H2SharpProject="$H2SHARP_PROJECT_PATH" --logger "GitHubActions;report-warnings=false"
         working-directory: h2sharp-efcore-extensions
         shell: bash
 
@@ -90,7 +91,7 @@ jobs:
       # the port allows, and the one with the trait lists the defects of the port the adapter
       # has signed up for.
       - name: The defects of the port are listed
-        run: dotnet test --configuration ${{ matrix.config }} --no-build --filter "Category=BlockedByPort"
+        run: dotnet test --configuration ${{ matrix.config }} --no-build -p:H2SharpProject="$H2SHARP_PROJECT_PATH" --filter "Category=BlockedByPort"
         working-directory: h2sharp-efcore-extensions
         shell: bash
         continue-on-error: true
